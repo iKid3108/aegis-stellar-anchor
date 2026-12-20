@@ -1,0 +1,108 @@
+name: aegis-deploy-2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy.yml"
+      - "scripts/bridge_run.sh"
+      - "aegis_anchor/**"
+      - "tests/**"
+      - "proof.json"
+      - "pyproject.toml"
+      - "requirements.txt"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run deploy checks without publishing a release"
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-deploy-2-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  AEGIS_DEPLOY_KEY_NAME: aegis-deploy-2
+  AEGIS_BRIDGE_AGENT: aegis-bridge-glm
+  TERA_BRIDGE_MODEL: glm-5.3-flash
+
+jobs:
+  test:
+    name: Test and verify proof
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: python3 -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify built-in testnet proof
+        run: python3 -m aegis_anchor verify --json
+      - name: Check bridge script syntax
+        run: bash -n scripts/bridge_run.sh
+
+  dry-run:
+    name: Dry-run bridge and deploy credentials
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Dry-run bridge agent (aegis-bridge-glm)
+        env:
+          TERA_ROUTER_API_KEY: ${{ secrets.TERA_ROUTER_API_KEY }}
+        run: |
+          if [ -z "${TERA_ROUTER_API_KEY:-}" ]; then
+            echo "$(date -u +%FT%TZ) SKIP bridge dry-run: secret TERA_ROUTER_API_KEY not configured"
+            exit 0
+          fi
+          bash scripts/bridge_run.sh --dry-run
+      - name: Dry-run deploy credential (aegis-deploy-2)
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "${FLY_API_TOKEN:-}" ]; then
+            echo "$(date -u +%FT%TZ) SKIP deploy dry-run: secret FLY_API_TOKEN not configured"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import datetime, json, os, urllib.request
+
+          token = os.environ["FLY_API_TOKEN"]
+          request = urllib.request.Request(
+              "https://api.fly.io/graphql",
+              data=json.dumps({"query": "{ viewer { email } organizations { nodes { slug } } }"}).encode(),
+              headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              body = json.loads(response.read())
+          if body.get("errors"):
+              raise SystemExit(f"FAIL aegis-deploy-2: {body['errors']}")
+          viewer = body.get("data", {}).get("viewer", {})
+          orgs = body.get("data", {}).get("organizations", {}).get("nodes", [])
+          stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          print(f"[{stamp}] PASS aegis-deploy-2 auth=ok viewer={viewer.get('email')} orgs={[o.get('slug') for o in orgs]}")
+          PY
+      - name: Build package (dry-run artifact)
+        run: |
+          python3 -m pip install build
+          python3 -m build --outdir dist
+      - name: Upload dry-run build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-anchor-dist-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
