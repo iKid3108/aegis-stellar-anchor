@@ -1,0 +1,2 @@
+# Only needed for the `anchor` command (local signing). verify/list use the stdlib.
+stellar-sdk>=11

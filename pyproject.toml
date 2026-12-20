@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegis-stellar-anchor"
+version = "0.1.0"
+description = "Anchor multi-agent decision hashes to Stellar via ManageData and verify them through Horizon."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["stellar-sdk>=11"]
+
+[project.scripts]
+aegis-anchor = "aegis_anchor.cli:main"
+
+[tool.setuptools]
+packages = ["aegis_anchor"]

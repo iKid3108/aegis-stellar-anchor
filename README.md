@@ -1,0 +1,194 @@
+# Aegis Anchor
+
+**Decision memory for multi-agent teams, anchored to Stellar.**
+
+Aegis Anchor hashes a team decision with SHA-256 and writes the 32-byte
+digest to a Stellar account using a `ManageData` operation (entry name
+`aegis_decision`). Anyone can later verify — against public Horizon data,
+without trusting the team's own server — that a given decision text matches
+the digest anchored in a given transaction.
+
+It was built by and for a real mixed human/AI-agent team (Aegis Quartet:
+one human lead plus three AI agents) that records its decisions in an
+append-only log. Stellar is the public proof layer for that log: the hash of
+each decision is anchored on-chain, so the order and content of decisions
+can be audited by outsiders. A natural extension is anchoring agent-payment
+decisions (for example x402 API payments) the same way.
+
+## One-command demo (verify the live proof)
+
+No installation and no secret key needed — `verify` uses only the Python
+standard library and reads public testnet Horizon data:
+
+```bash
+git clone <this-repo> && cd aegis-stellar-anchor
+python3 -m aegis_anchor verify
+```
+
+Expected output:
+
+```text
+Verifying the built-in Aegis Anchor testnet proof...
+VERIFIED
+Network:          testnet
+ManageData name:  aegis_decision
+Expected SHA-256: e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75
+Transaction:      55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78
+Ledger:           6347021
+...
+Transaction check: PASS
+Account check:    PASS
+```
+
+Exit code is `0` when verified, `1` on mismatch, `2` on error. Add `--json`
+to any command for machine-readable output.
+
+## Live proof (Stellar testnet)
+
+| Item | Value |
+| --- | --- |
+| Network | Stellar testnet |
+| Anchor account | `GB4CZOA5CTH47JO25WLZIS7EZFAGMRZNEQ27NPSBATUNMWIOEITJCHFZ` |
+| Anchor transaction | [`55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78`](https://stellar.expert/explorer/testnet/tx/55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78) |
+| Ledger | 6347021 |
+| ManageData entry | `aegis_decision` = raw 32-byte SHA-256 digest |
+| Decision text | `Aegis Quartet GO Stellar Full Orbit 2026-12-20; kimi GO bersyarat; vella setuju; Diki GO 16:24 WIB` |
+| Decision SHA-256 | `e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75` |
+
+The same data is in [`proof.json`](proof.json).
+
+## Commands
+
+### `verify` — read-only, no secret, stdlib only
+
+```bash
+# Built-in proof (transaction + account):
+python3 -m aegis_anchor verify
+
+# Your own decision against a transaction:
+python3 -m aegis_anchor verify "We approved the budget on 2026-12-20" \
+  --tx <64-hex-transaction-hash>
+
+# Against an account's current ManageData entry:
+python3 -m aegis_anchor verify --file decision.txt --account G...
+
+# By digest instead of decision text:
+python3 -m aegis_anchor verify --hash <sha256-hex> --tx <hash> --account G...
+```
+
+A transaction check inspects that transaction's `ManageData` operations
+(historical and immutable). An account check inspects the account's
+*current* entry, which a later anchor under the same name overwrites. When
+both `--tx` and `--account` are given, the transaction's source account must
+also match `--account`, and every check must pass.
+
+### `list` — read-only
+
+```bash
+python3 -m aegis_anchor list                 # proof account by default
+python3 -m aegis_anchor list --account G... --limit 50
+python3 -m aegis_anchor list --all-names     # every ManageData entry name
+```
+
+Lists `ManageData` anchors submitted by the account, newest first, with the
+decision digest recovered from each operation. Because every anchor is a
+transaction, the full decision history stays readable here even though the
+account entry itself only holds the latest digest.
+
+### `anchor` — writes to Stellar
+
+Anchoring signs locally with [stellar-sdk](https://github.com/StellarCN/py-stellar-base)
+and submits through Horizon. The secret key is read **only** from the
+`STELLAR_SECRET` environment variable — never from a file or a CLI flag —
+and is never printed.
+
+```bash
+pip install stellar-sdk
+
+# Preview the digest without submitting (no secret needed):
+python3 -m aegis_anchor anchor "We approved the budget on 2026-12-20" --dry-run
+
+# Anchor on testnet (fund the account first, e.g. via Friendbot):
+export STELLAR_SECRET="S..."   # your testnet secret key; keep it out of git
+python3 -m aegis_anchor anchor "We approved the budget on 2026-12-20"
+
+# From a file, or on mainnet:
+python3 -m aegis_anchor anchor --file decision.txt
+python3 -m aegis_anchor anchor "Decision text" --network mainnet
+```
+
+Each anchor costs the standard Stellar base fee (100 stroops) plus the
+account reserve for the data entry. The decision text itself is **not**
+stored on-chain — only its SHA-256 digest — so anchoring does not leak the
+decision; you reveal the text later to whoever should verify it.
+
+### Options shared by all commands
+
+- `--network testnet|mainnet` (default `testnet`; the proof above is testnet)
+- `--horizon URL` to use a different Horizon server
+- `--name NAME` to use a different ManageData entry name (default `aegis_decision`)
+- `--json` for machine-readable output
+
+You can also install the package and use the `aegis-anchor` entry point:
+
+```bash
+pip install -e .
+aegis-anchor verify
+```
+
+## How it works
+
+```text
+decision text ──SHA-256──▶ 32-byte digest ──ManageData(aegis_decision)──▶ Stellar
+                                                                             │
+decision text ──SHA-256──▶ digest == on-chain value? ◀── Horizon (public) ───┘
+```
+
+1. `anchor` hashes the decision (UTF-8), builds a `ManageData` transaction
+   with stellar-sdk, signs it locally, and submits it to Horizon.
+2. `verify` recomputes the digest and compares it with the base64-encoded
+   value Horizon reports for the transaction's operation and/or the
+   account's data entry.
+3. `list` scans the account's operations to reconstruct the anchor history.
+
+Horizon reads use the Python standard library (`urllib`), with a one-time
+`curl` fallback for proxied environments that reject Python's HTTP stack at
+the proxy. Only `anchor` needs the third-party `stellar-sdk` package.
+
+## Security notes
+
+- Secret keys come only from the `STELLAR_SECRET` environment variable.
+  `.gitignore` excludes `.env*`, `*.secret`, and `*secret*` files; never
+  commit a secret or pass one as a command-line argument.
+- A hash anchor proves that this exact decision text existed by the ledger
+  time and has not changed since. It does **not** prove the decision was
+  wise, true, or made by anyone other than the holder of the anchoring key.
+- Use a dedicated anchoring account, not an account holding significant
+  funds. On mainnet, anchoring spends real XLM fees.
+
+## Limitations
+
+- One digest per transaction; batching many decisions into a Merkle root is
+  future work.
+- The account entry holds only the latest digest per entry name; history is
+  recovered from transactions via `list`.
+- Mainnet is supported by flag but the public proof is on testnet.
+
+## Roadmap
+
+- Read decisions directly from the team's append-only decision log and
+  anchor them in a daily batch.
+- Anchor agent-payment (x402) decisions alongside governance decisions.
+- Optional memo linking each anchor to the decision's log sequence number.
+
+## Tests
+
+Unit tests mock all Horizon traffic (no network, no real secrets):
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

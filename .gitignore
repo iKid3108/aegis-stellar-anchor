@@ -1,0 +1,17 @@
+# Secrets: never commit Stellar secret keys or environment files.
+.env
+.env.*
+*.secret
+*secret*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/

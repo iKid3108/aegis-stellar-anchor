@@ -1,0 +1,11 @@
+{
+    "anchor_tx": "55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78",
+    "data_name": "aegis_decision",
+    "decision": "Aegis Quartet GO Stellar Full Orbit 2026-12-20; kimi GO bersyarat; vella setuju; Diki GO 16:24 WIB",
+    "decision_sha256": "e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75",
+    "explorer": "https://stellar.expert/explorer/testnet/tx/55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78",
+    "friendbot_tx": "f71b2358d978d79fb436673626023a09219cb56182f1a009c012178f81825fc7",
+    "ledger": 6347021,
+    "network": "testnet",
+    "public_key": "GB4CZOA5CTH47JO25WLZIS7EZFAGMRZNEQ27NPSBATUNMWIOEITJCHFZ"
+}
