@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T22:50:02.941Z",
+  "updatedAt": "2026-12-20T22:50:58.401Z",
   "tasks": [
     {
       "id": "q_20261220225002_d8a408",
@@ -27,6 +27,19 @@
       "claimedAt": null,
       "updatedAt": "2026-12-20T22:50:02.941Z",
       "note": null
+    },
+    {
+      "id": "q_20261220225052_198cbe",
+      "title": "[TES] Antrean ECS ke VM",
+      "detail": "Uji end-to-end tulis di ECS, baca dari VM",
+      "tag": null,
+      "status": "done",
+      "createdAt": "2026-12-20T22:50:52.727Z",
+      "createdBy": "mlai-code",
+      "claimedBy": "mlai-code",
+      "claimedAt": null,
+      "updatedAt": "2026-12-20T22:50:58.401Z",
+      "note": "Terbaca oleh scripts/ecs_wake.mjs di VM"
     }
   ]
 }
