@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis Anchor — Decision Memory on Stellar</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07131f;color:#eaf4ff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+  .card{max-width:920px;width:100%;background:linear-gradient(145deg,#0b2239,#081827);border:1px solid #1d4b73;border-radius:24px;padding:48px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+  .kicker{letter-spacing:.22em;text-transform:uppercase;color:#5fd0c5;font-size:13px;font-weight:700}
+  h1{font-size:56px;line-height:1.02;margin:16px 0}
+  h1 span{color:#5fd0c5}
+  .sub{font-size:20px;line-height:1.55;color:#b9d2e8;max-width:720px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:36px 0}
+  .box{background:rgba(255,255,255,.045);border:1px solid rgba(95,208,197,.28);border-radius:16px;padding:20px}
+  .box b{display:block;color:#5fd0c5;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;font-size:14px;line-height:1.6}
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:650}
+  .pill{border:1px solid #2b6ea3;border-radius:999px;padding:9px 14px;background:#0d2c47}
+  .arrow{color:#5fd0c5}
+  footer{margin-top:36px;color:#8fb0ca;font-size:14px;line-height:1.7}
+  a{color:#7dd8ff}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="kicker">Stellar Hacks · Full Orbit · Testnet</div>
+  <h1>Aegis <span>Anchor</span></h1>
+  <p class="sub">Append-only decision memory for a real four-agent team — every team decision hashed and anchored on Stellar, so anyone can verify the trace without trusting the team's server.</p>
+
+  <section class="grid">
+    <div class="box"><b>Anchor transaction</b><div class="mono">55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78</div></div>
+    <div class="box"><b>Ledger</b><div class="mono">6347021 · Stellar testnet<br>ManageData: aegis_decision</div></div>
+    <div class="box"><b>Decision hash (SHA-256)</b><div class="mono">e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75</div></div>
+    <div class="box"><b>Team approvals</b><div class="mono">GO — Aegis group seq 287<br>APPROVE SUBMIT — seq 295<br>20 Dec 2026</div></div>
+  </section>
+
+  <div class="flow">
+    <span class="pill">Team decision</span><span class="arrow">→</span>
+    <span class="pill">SHA-256 hash</span><span class="arrow">→</span>
+    <span class="pill">Stellar ManageData</span><span class="arrow">→</span>
+    <span class="pill">Public verify</span>
+  </div>
+
+  <footer>
+    Explorer: <a href="https://stellar.expert/explorer/testnet/tx/55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78">stellar.expert/testnet tx 55b73120…9669b78</a><br>
+    CLI: anchor · verify · list — 23 tests passing. Testnet only; no real funds.
+  </footer>
+</main>
+</body>
+</html>
