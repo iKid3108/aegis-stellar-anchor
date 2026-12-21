@@ -1,19 +1,19 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T04:20:48.450Z",
+  "updatedAt": "2026-12-21T06:00:00.000Z",
   "tasks": [
     {
       "id": "q_20261220225002_d8a408",
       "title": "Terapkan refinement urutan fallback agents.mjs ke ECS",
       "detail": "File uji /tmp/kimi-fix-deployed/agents.patched.mjs (md5 e1be8acef5766672a216839a0dcec8f0); salin ke /opt/aegis-quartet/chat/lib/agents.mjs setelah backup, node --check, lalu systemctl restart aegis-quartet. Tertunda karena persetujuan Autopilot.",
       "tag": null,
-      "status": "blocked",
+      "status": "done",
       "createdAt": "2026-12-20T22:50:02.876Z",
       "createdBy": "mlai-code",
-      "claimedBy": null,
-      "claimedAt": null,
-      "updatedAt": "2026-12-21T04:20:48.450Z",
-      "note": "Patch agents.patched.mjs (md5 e1be8acef5766672a216839a0dcec8f0) lolos unit test di VM dan sudah di /tmp/agents.patched.mjs ECS; deploy ke /opt/aegis-quartet/chat/lib/agents.mjs dan muat ulang layanan aegis-quartet tertahan persetujuan (autopilot/user away). Perlu tindakan manual."
+      "claimedBy": "kimi",
+      "claimedAt": "2026-12-21T06:00:00.000Z",
+      "updatedAt": "2026-12-21T06:00:00.000Z",
+      "note": "Deploy selesai: /tmp/agents.patched.mjs (md5 e1be8acef5766672a216839a0dcec8f0) disalin ke /opt/aegis-quartet/chat/lib/agents.mjs setelah backup /var/backups/aegis-quartet/agents.mjs.20261221T054430Z.bak (mode 600). node --check lolos, systemctl restart aegis-quartet sukses, smoke test /api/agents: kimi/muse/vella enabled=true ready=true. Izin permanen deploy ECS dari Diki (21 Des 12.25 WIB), syarat backup+check+restart terpenuhi."
     },
     {
       "id": "q_20261220225002_dbfd4b",
