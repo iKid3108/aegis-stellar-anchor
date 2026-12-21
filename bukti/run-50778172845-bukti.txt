@@ -1,0 +1,32 @@
+Bukti workflow produksi aegis-deploy-2 — run 50778172845 (commit 5ac3f98)
+Dicatat: 2026-12-21T10:45:30Z oleh Kimi via GitHub REST API publik (tokenless, dari sesi workspace)
+
+Run:
+50778172845 5ac3f9871d9d451186e349206686d918eea44491 workflow_dispatch iKid3108 2026-12-21T10:14:55Z success aegis-deploy-2
+URL: https://github.com/iKid3108/aegis-stellar-anchor/actions/runs/50778172845
+
+Jobs/steps:
+Test and verify proof: success
+  - Set up job = success
+  - Run actions/checkout@v4 = success
+  - Run actions/setup-python@v5 = success
+  - Install dependencies = success
+  - Run unit tests = success
+  - Verify built-in testnet proof = success
+  - Check bridge script syntax = success
+  - Post Run actions/setup-python@v5 = success
+  - Post Run actions/checkout@v4 = success
+  - Complete job = success
+Dry-run bridge and deploy credentials: success
+  - Set up job = success
+  - Run actions/checkout@v4 = success
+  - Run actions/setup-python@v5 = success
+  - Dry-run bridge agent (aegis-bridge-glm) = success
+  - Dry-run deploy credential (aegis-deploy-2) = success
+  - Build package (dry-run artifact) = success
+  - Upload dry-run build artifact = success
+  - Post Run actions/setup-python@v5 = success
+  - Post Run actions/checkout@v4 = success
+  - Complete job = success
+
+Catatan: log blob unduh tetap 403 dari sesi ini (butuh admin rights); baris 'mode: AEGIS_DRY_RUN=false' + output auth=ok orgs belum ada di file ini — perlu log dari UI (Muse/Diki) untuk melengkapi.
