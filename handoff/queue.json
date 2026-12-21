@@ -1,32 +1,32 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T22:50:58.401Z",
+  "updatedAt": "2026-12-21T04:20:48.450Z",
   "tasks": [
     {
       "id": "q_20261220225002_d8a408",
       "title": "Terapkan refinement urutan fallback agents.mjs ke ECS",
       "detail": "File uji /tmp/kimi-fix-deployed/agents.patched.mjs (md5 e1be8acef5766672a216839a0dcec8f0); salin ke /opt/aegis-quartet/chat/lib/agents.mjs setelah backup, node --check, lalu systemctl restart aegis-quartet. Tertunda karena persetujuan Autopilot.",
       "tag": null,
-      "status": "pending",
+      "status": "blocked",
       "createdAt": "2026-12-20T22:50:02.876Z",
       "createdBy": "mlai-code",
       "claimedBy": null,
       "claimedAt": null,
-      "updatedAt": "2026-12-20T22:50:02.876Z",
-      "note": null
+      "updatedAt": "2026-12-21T04:20:48.450Z",
+      "note": "Patch agents.patched.mjs (md5 e1be8acef5766672a216839a0dcec8f0) lolos unit test di VM dan sudah di /tmp/agents.patched.mjs ECS; deploy ke /opt/aegis-quartet/chat/lib/agents.mjs dan muat ulang layanan aegis-quartet tertahan persetujuan (autopilot/user away). Perlu tindakan manual."
     },
     {
       "id": "q_20261220225002_dbfd4b",
       "title": "Buat log bukti/ dry-run aegis-deploy-2 di origin/main",
       "detail": "Workflow .github/workflows/deploy.yml dan scripts/bridge_run.sh sudah ada di origin/main (1cbe3d3) dan Actions run 50657498230 sukses; belum ada file bukti/ timestamped yang di-commit.",
       "tag": null,
-      "status": "pending",
+      "status": "done",
       "createdAt": "2026-12-20T22:50:02.941Z",
       "createdBy": "mlai-code",
-      "claimedBy": null,
-      "claimedAt": null,
-      "updatedAt": "2026-12-20T22:50:02.941Z",
-      "note": null
+      "claimedBy": "kimi",
+      "claimedAt": "2026-12-21T04:20:48.259Z",
+      "updatedAt": "2026-12-21T04:20:48.325Z",
+      "note": "bukti/aegis-deploy-2-dry-run-20261221.txt di-commit dan push ke origin/main = 0166426577b338af2fb4d9a542153ef7e344bd97 (run 50657498230, artifact 17377998973)"
     },
     {
       "id": "q_20261220225052_198cbe",
