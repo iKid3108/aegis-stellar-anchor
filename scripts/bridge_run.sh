@@ -76,9 +76,9 @@ if [[ "$MODE" == "dry-run" ]]; then
 fi
 
 if [[ -z "$PROMPT" ]]; then
-  echo "Use --prompt \"message\" or --dry-run" >&2
-  usage >&2
-  exit 2
+  # Jalur produksi tanpa --prompt: pakai health-check prompt default agar mode run tetap tervalidasi end-to-end.
+  PROMPT="Health check: reply with the single word OK."
+  echo "[$(stamp)] NOTE agent=${AGENT_NAME} mode=run tanpa --prompt, pakai prompt health-check default"
 fi
 
 payload="$(python3 -c 'import json,sys; print(json.dumps({"model": sys.argv[1], "messages": [{"role": "user", "content": sys.argv[2]}]}))' "$MODEL" "$PROMPT")"
