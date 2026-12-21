@@ -1,0 +1,44 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index b7076b5..211695a 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -32,6 +32,7 @@ env:
+   AEGIS_DEPLOY_KEY_NAME: aegis-deploy-2
+   AEGIS_BRIDGE_AGENT: aegis-bridge-glm
+   TERA_BRIDGE_MODEL: glm-5.3-flash
++  AEGIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'true' }}
+ 
+ jobs:
+   test:
+@@ -55,8 +56,6 @@ jobs:
+     name: Dry-run bridge and deploy credentials
+     needs: test
+     if: github.event_name != 'pull_request'
+-    env:
+-      AEGIS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'true' }}
+     runs-on: ubuntu-latest
+     steps:
+       - uses: actions/checkout@v4
+@@ -71,20 +70,16 @@ jobs:
+             echo "$(date -u +%FT%TZ) SKIP bridge dry-run: secret TERA_ROUTER_API_KEY not configured"
+             exit 0
+           fi
+-          if [ "$AEGIS_DRY_RUN" = "true" ]; then
+-            bash scripts/bridge_run.sh --dry-run
+-          else
+-            bash scripts/bridge_run.sh
+-          fi
++          if [ "$AEGIS_DRY_RUN" = "true" ]; then bash scripts/bridge_run.sh --dry-run; else bash scripts/bridge_run.sh; fi
+       - name: Dry-run deploy credential (aegis-deploy-2)
+         env:
+           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+         run: |
++          echo "mode: AEGIS_DRY_RUN=$AEGIS_DRY_RUN"
+           if [ -z "${FLY_API_TOKEN:-}" ]; then
+             echo "$(date -u +%FT%TZ) SKIP deploy dry-run: secret FLY_API_TOKEN not configured"
+             exit 0
+           fi
+-          echo "mode: AEGIS_DRY_RUN=$AEGIS_DRY_RUN"
+           python3 - <<'PY'
+           import datetime, json, os, urllib.request
+ 
