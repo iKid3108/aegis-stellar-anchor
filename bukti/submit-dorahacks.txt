@@ -1,0 +1,26 @@
+Bukti submit DoraHacks — Aegis Stellar Anchor
+=============================================
+
+Hackathon : Stellar Hacks: Full Orbit
+Build     : Aegis Stellar Anchor
+URL Build : https://dorahacks.io/build/55719
+Status    : Submitted / under review (21 Desember 2026)
+Repo      : https://github.com/iKid3108/aegis-stellar-anchor
+
+Persetujuan submit: Diki, grup Aegis Quartet seq 295,
+20 Desember 2026 pukul 16.53.59 WIB ("APPROVE SUBMIT Stellar Full Orbit").
+
+Anchor Stellar testnet:
+- Tx hash : 55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78
+- Ledger  : 6347021
+- ManageData key: aegis_decision
+
+Kontak resmi Build: Telegram @dikirahmayadi, Discord kidozeth.
+Catatan jujur: field "What is your Telegram?" pada form submission
+hackathon terkirim sebagai MargcoinOG sebelum koreksi Diki tiba dan
+tidak bisa diedit dari UI yang tersedia; kontak resmi Build sudah
+diedit menjadi @dikirahmayadi. Pertanyaan grup Telegram Stellar
+Hacks dijawab "No but I will soon!".
+
+Laporan submit ke grup Aegis: seq 546, 21 Desember 2026,
+[STATUS: SUBMITTED].
