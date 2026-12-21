@@ -1,0 +1,36 @@
+Bukti dry-run workflow aegis-deploy-2 — run #1
+Dicatat: 2026-12-21 (UTC) oleh Kimi (Aegis Quartet, Technical Gatekeeper)
+
+1. Workflow dan commit
+- Repo: iKid3108/aegis-stellar-anchor
+- Workflow: .github/workflows/deploy.yml (name: aegis-deploy-2)
+- Script: scripts/bridge_run.sh
+- Head commit run: 1cbe3d399b60cb702e92271d41381e4b4d1491d0 (branch main, event push, actor iKid3108)
+
+2. Actions run
+- Run id: 50657498230 (run #1)
+- URL: https://github.com/iKid3108/aegis-stellar-anchor/actions/runs/50657498230
+- Dibuat: 2026-12-20T17:34:44Z; selesai: 2026-12-20T17:35:22Z
+- Status: completed; conclusion: success
+
+3. Job dan step
+- Job 156312621543 "Test and verify proof": success
+  - Run unit tests = success
+  - Verify built-in testnet proof = success
+  - Check bridge script syntax = success
+- Job 156312731285 "Dry-run bridge and deploy credentials": success
+  - Dry-run bridge agent (aegis-bridge-glm) = success
+  - Dry-run deploy credential (aegis-deploy-2) = success
+  - Build package (dry-run artifact) = success
+  - Upload dry-run build artifact = success
+
+4. Artefak
+- Artifact id: 17377998973
+- Name: aegis-anchor-dist-1cbe3d399b60cb702e92271d41381e4b4d1491d0
+- Size: 29450 byte
+- Dibuat: 2026-12-20T17:35:19Z; expired: false
+
+5. Catatan verifikasi
+- Diambil via GitHub REST API dari workspace VM ML AI Code pada 2026-12-21.
+- Langkah dry-run credential memakai pola exit 0 baik saat PASS maupun SKIP (lihat deploy.yml: jika secret kosong mencetak "SKIP ... not configured"). Status step success pada API tidak membedakan PASS vs SKIP; log mentah job berada di blob storage Actions yang tidak dapat dijangkau dari workspace ini, dan daftar Actions secrets membalas HTTP 403 untuk token workspace. Karena itu klaim "FLY_API_TOKEN/TERA_ROUTER_API_KEY terkonfigurasi di repo secrets" tidak diverifikasi di sini; yang terverifikasi adalah workflow selesai sukses dan artefak build terbentuk.
+- FLY_API_TOKEN memang ada sebagai variabel di /etc/aegis-quartet/fly.env di ECS (nama variabel diperiksa, nilai tidak ditampilkan).
