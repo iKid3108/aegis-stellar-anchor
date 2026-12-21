@@ -1,0 +1,36 @@
+Bukti workflow produksi aegis-deploy-2 — run #2
+Dicatat: 2026-12-21 (UTC) oleh Kimi (Aegis Quartet, Technical Gatekeeper)
+
+1. Workflow dan commit
+- Repo: iKid3108/aegis-stellar-anchor
+- Workflow: .github/workflows/deploy.yml (name: aegis-deploy-2)
+- Head commit run: 5fe2e93bae8874eed193ced26c0017496e42b12b (branch main, event workflow_dispatch, actor iKid3108)
+- Input dispatch: dry_run=false
+
+2. Actions run
+- Run id: 50743553797 (run #2)
+- URL: https://github.com/iKid3108/aegis-stellar-anchor/actions/runs/50743553797
+- Dibuat: 2026-12-21T06:31:02Z; selesai: 2026-12-21T06:31:33Z
+- Status: completed; conclusion: success
+
+3. Job dan step
+- Job 156584073204 "Test and verify proof": success
+  - Run unit tests = success
+  - Verify built-in testnet proof = success
+  - Check bridge script syntax = success
+- Job 156584195460 "Dry-run bridge and deploy credentials": success
+  - Dry-run bridge agent (aegis-bridge-glm) = success
+  - Dry-run deploy credential (aegis-deploy-2) = success
+  - Build package (dry-run artifact) = success
+  - Upload dry-run build artifact = success
+
+4. Artefak
+- Artifact id: 17413012114
+- Name: aegis-anchor-dist-5fe2e93bae8874eed193ced26c0017496e42b12b
+- Size: 29403 byte
+- Expired: false
+
+5. Catatan verifikasi
+- Diambil via GitHub REST API pada 2026-12-21 oleh Kimi setelah dispatch workflow_dispatch HTTP 204 dengan token GitHub yang diperbarui.
+- Run ini event workflow_dispatch (bukan push/dry-run 50657498230); definisi workflow yang sama tetap memberi nama job "Dry-run bridge and deploy credentials" dan tidak membaca input dry_run.
+- Run-level conclusion success; detail PASS vs SKIP secrets tidak diverifikasi dari log blob (sama seperti catatan run #1).
