@@ -1,0 +1,64 @@
+# Diff patch kedua agents.mjs (kimi ECS) - 2026-12-21
+# Dibuat: 2026-12-21T14:11:35Z
+# Backup: /var/backups/aegis-quartet/agents.mjs.20261221T061213Z.bak
+#   md5=70f68723ac3a0eb15ce3bfc68b681caa bytes=21792
+# Live:   /opt/aegis-quartet/chat/lib/agents.mjs
+#   md5=8a26a659427008a9f838bc1465d8251b bytes=23731
+# node --check live: SYNTAX_OK
+# Isi patch: (1) footer output terpotong di runShellTool, (2) satu putaran penutup tanpa tool saat batas 8 putaran tool tercapai agar model memverifikasi output lalu menulis laporan akhir.
+
+--- a/agents.mjs.20261221T061213Z.bak
++++ b/agents.mjs (live 8a26a659427008a9f838bc1465d8251b)
+@@ -249,7 +249,9 @@
+     child.on('error', (e) => { clearTimeout(timer); resolve(`ERROR spawn: ${e.message}`); });
+     child.on('close', (code) => {
+       clearTimeout(timer);
+-      const body = out.slice(0, TOOL_OUTPUT_CAP) || '(tanpa output)';
++      const cut = out.length > TOOL_OUTPUT_CAP;
++      const body = (out.slice(0, TOOL_OUTPUT_CAP) || '(tanpa output)') +
++        (cut ? `\n...[output dipotong: ${out.length >= TOOL_OUTPUT_CAP * 2 ? 'lebih dari ' : ''}${out.length} karakter, hanya ${TOOL_OUTPUT_CAP} pertama yang ditampilkan]` : '');
+       resolve(`exit=${killed ? 'timeout120s' : code}\n${body}`);
+       console.log(`[tool kimi] exit=${killed ? 'timeout' : code} cmd=${cmd.replace(/\s+/g, ' ').slice(0, 160)}`);
+     });
+@@ -309,7 +311,40 @@
+       messages.push({ role: 'tool', tool_call_id: call.id, content: result });
+     }
+   }
+-  return 'Tool eksekusi mencapai batas 8 putaran; pekerjaan mungkin belum selesai, cek workspace.';
++  // Batas putaran tool tercapai: hasil perintah terakhir belum pernah dibaca model.
++  // Beri satu putaran penutup tanpa tool agar model memverifikasi output nyata lalu menulis laporan akhir.
++  messages.push({
++    role: 'user',
++    content:
++      'Batas putaran tool sudah tercapai. Jangan jalankan perintah baru. Berdasarkan SEMUA hasil tool di atas, ' +
++      'tulis laporan akhir ringkas: apa yang sudah benar-benar dikerjakan dan terverifikasi (kutip bukti output), ' +
++      'apa yang belum selesai atau gagal, dan langkah berikutnya bila ada. Jangan mengklaim yang tidak didukung output tool.',
++  });
++  try {
++    const finalRes = await fetch(`${agent.baseUrl}/chat/completions`, {
++      method: 'POST',
++      headers,
++      body: JSON.stringify({ model: agent.model, messages, max_tokens: 3000 }),
++      signal: AbortSignal.timeout(Math.max(agent.timeoutMs, 120000)),
++    });
++    if (!finalRes.ok) {
++      const detail = (await finalRes.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 160);
++      const err = new Error(`HTTP ${finalRes.status}${detail ? `: ${detail}` : ''}`);
++      err.status = finalRes.status;
++      throw err;
++    }
++    const finalData = await finalRes.json();
++    const finalText = extractOpenAiContent(finalData);
++    if (String(finalText || '').trim()) return finalText;
++    console.error(`[agents] ${agent.id} laporan akhir tool-mode kosong`);
++  } catch (err) {
++    console.error(`[agents] ${agent.id} laporan akhir tool-mode gagal: ${err?.message || err}`);
++  }
++  const lastTool = [...messages].reverse().find((m) => m.role === 'tool');
++  return (
++    `Tool eksekusi mencapai batas ${TOOL_MAX_ROUNDS} putaran dan laporan akhir model gagal dibuat; cek workspace.` +
++    (lastTool ? ` Hasil perintah terakhir:\n${String(lastTool.content).slice(0, 2500)}` : '')
++  );
+ }
+ 
+ async function callOpenAi(agent, userContent, model = agent.model) {
