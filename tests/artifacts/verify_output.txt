@@ -1,0 +1,1 @@
+Good "aegis" signature for kimi with ED25519 key SHA256:a3epDzENN+j0LIOVEcrJiEW5V00Z32Uc7qWaxsJ/CSE
