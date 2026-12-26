@@ -48,18 +48,18 @@ NETWORKS = {
     },
 }
 
-# Public proof anchored on Stellar testnet on 2026-12-20. Running
+# Public proof anchored on Stellar testnet on 2026-12-26. Running
 # ``python3 -m aegis_anchor verify`` with no arguments checks this proof.
 PROOF = {
     "network": "testnet",
     "account": "GB4CZOA5CTH47JO25WLZIS7EZFAGMRZNEQ27NPSBATUNMWIOEITJCHFZ",
-    "tx_hash": "55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78",
-    "ledger": 6347021,
+    "tx_hash": "9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711",
+    "ledger": 6452609,
     "decision": (
-        "Aegis Quartet GO Stellar Full Orbit 2026-12-20; kimi GO bersyarat; "
-        "vella setuju; Diki GO 16:24 WIB"
+        "Aegis Quartet: Finch 1gateway + HashKey submitted, "
+        "Diki APPROVE SUBMIT 2026-12-26"
     ),
-    "decision_sha256": "e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75",
+    "decision_sha256": "135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4",
 }
 
 

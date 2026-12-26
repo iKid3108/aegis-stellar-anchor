@@ -1,11 +1,37 @@
 {
-    "anchor_tx": "55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78",
+    "anchor_tx": "9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711",
+    "anchors": [
+        {
+            "decision": "Aegis Quartet GO Stellar Full Orbit 2026-12-20; kimi GO bersyarat; vella setuju; Diki GO 16:24 WIB",
+            "decision_sha256": "e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75",
+            "ledger": 6347021,
+            "tx_hash": "55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78"
+        },
+        {
+            "decision": "Aegis Quartet: Telegraph dedup locked 750 entries 0 duplicates, kimi+vella conditional GO 2026-12-26",
+            "decision_sha256": "ee032cabe9abaf157ad9e992d08682ca4905aa0a9030b929b189c2c277cbbc14",
+            "ledger": 6452607,
+            "tx_hash": "031197919c98de018c5123f42226c6cb20bced618025c2844a4748f0c4c491c9"
+        },
+        {
+            "decision": "Aegis Quartet: Hack-mas Fly.io blueprint kimi GO + vella audit GO 2026-12-26",
+            "decision_sha256": "1a99be68e9fec994971668f351e564998592a4b7bf56e679765b371432e08eff",
+            "ledger": 6452608,
+            "tx_hash": "2a3f60e2d4d5d944796d09989ff04b5fe2d6e74b05aa42a12e2e6eb75815e534"
+        },
+        {
+            "decision": "Aegis Quartet: Finch 1gateway + HashKey submitted, Diki APPROVE SUBMIT 2026-12-26",
+            "decision_sha256": "135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4",
+            "ledger": 6452609,
+            "tx_hash": "9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711"
+        }
+    ],
     "data_name": "aegis_decision",
-    "decision": "Aegis Quartet GO Stellar Full Orbit 2026-12-20; kimi GO bersyarat; vella setuju; Diki GO 16:24 WIB",
-    "decision_sha256": "e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75",
-    "explorer": "https://stellar.expert/explorer/testnet/tx/55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78",
+    "decision": "Aegis Quartet: Finch 1gateway + HashKey submitted, Diki APPROVE SUBMIT 2026-12-26",
+    "decision_sha256": "135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4",
+    "explorer": "https://stellar.expert/explorer/testnet/tx/9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711",
     "friendbot_tx": "f71b2358d978d79fb436673626023a09219cb56182f1a009c012178f81825fc7",
-    "ledger": 6347021,
+    "ledger": 6452609,
     "network": "testnet",
     "public_key": "GB4CZOA5CTH47JO25WLZIS7EZFAGMRZNEQ27NPSBATUNMWIOEITJCHFZ"
 }
