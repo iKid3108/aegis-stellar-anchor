@@ -1,0 +1,10 @@
+VERIFIED
+Network:          testnet
+ManageData name:  aegis_decision
+Expected SHA-256: 135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4
+Transaction:      9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711
+Ledger:           6452609
+Created at:       2026-12-26T12:05:05Z
+Source account:   GB4CZOA5CTH47JO25WLZIS7EZFAGMRZNEQ27NPSBATUNMWIOEITJCHFZ
+On-chain SHA-256: 135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4
+Transaction check: PASS

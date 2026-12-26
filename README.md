@@ -32,9 +32,9 @@ Verifying the built-in Aegis Anchor testnet proof...
 VERIFIED
 Network:          testnet
 ManageData name:  aegis_decision
-Expected SHA-256: e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75
-Transaction:      55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78
-Ledger:           6347021
+Expected SHA-256: 135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4
+Transaction:      9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711
+Ledger:           6452609
 ...
 Transaction check: PASS
 Account check:    PASS
@@ -49,13 +49,31 @@ to any command for machine-readable output.
 | --- | --- |
 | Network | Stellar testnet |
 | Anchor account | `GB4CZOA5CTH47JO25WLZIS7EZFAGMRZNEQ27NPSBATUNMWIOEITJCHFZ` |
-| Anchor transaction | [`55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78`](https://stellar.expert/explorer/testnet/tx/55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78) |
-| Ledger | 6347021 |
+| Latest anchor transaction | [`9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711`](https://stellar.expert/explorer/testnet/tx/9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711) |
+| Ledger | 6452609 |
 | ManageData entry | `aegis_decision` = raw 32-byte SHA-256 digest |
-| Decision text | `Aegis Quartet GO Stellar Full Orbit 2026-12-20; kimi GO bersyarat; vella setuju; Diki GO 16:24 WIB` |
-| Decision SHA-256 | `e7d2d8aab0a125555efa170f85d8b1b4fd5d6132141cc5439ded719e003bcd75` |
+| Decision text | `Aegis Quartet: Finch 1gateway + HashKey submitted, Diki APPROVE SUBMIT 2026-12-26` |
+| Decision SHA-256 | `135dd7128842f7ba7a96db2cd7f780393c63012c2d36cf3984e7982394bb9ea4` |
 
 The same data is in [`proof.json`](proof.json).
+
+### Anchor history (all testnet, newest first)
+
+| Date | Decision | Transaction |
+| --- | --- | --- |
+| 2026-12-26 | Finch 1gateway + HashKey submitted | [`9e9c2b47…9086e711`](https://stellar.expert/explorer/testnet/tx/9e9c2b471395eb3fe05d6ea03008d95c3aa741fe5f41f0b6f33fd7bf9086e711) |
+| 2026-12-26 | Hack-mas Fly.io blueprint gate GO | [`2a3f60e2…815e534`](https://stellar.expert/explorer/testnet/tx/2a3f60e2d4d5d944796d09989ff04b5fe2d6e74b05aa42a12e2e6eb75815e534) |
+| 2026-12-26 | Telegraph dedup locked, 0 duplicates | [`03119791…c491c9`](https://stellar.expert/explorer/testnet/tx/031197919c98de018c5123f42226c6cb20bced618025c2844a4748f0c4c491c9) |
+| 2026-12-20 | Stellar Full Orbit GO | [`55b73120…9669b78`](https://stellar.expert/explorer/testnet/tx/55b731209f3d2894605d80014c82924307fb93e5080f258134dacda4d9669b78) |
+
+Run `python3 -m aegis_anchor list` to read this history back from Horizon.
+
+## Demo
+
+45-second walkthrough (verify PASS + on-chain history):
+[`demo/aegis-anchor-demo.mp4`](demo/aegis-anchor-demo.mp4)
+
+![Verify output: VERIFIED, Transaction check PASS](demo/verify-screenshot.png)
 
 ## Commands
 
