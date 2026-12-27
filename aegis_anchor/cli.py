@@ -88,6 +88,31 @@ def decision_sha256(decision: str) -> str:
     return decision_digest(decision).hex()
 
 
+GENESIS_PREV_HASH = "0" * 64
+
+
+def chain_payload(decision: str, seq: int, prev_hash: str) -> str:
+    """Canonical payload for a chained decision anchor.
+
+    Binding each decision to its sequence number and the previous anchor's
+    digest makes silent removal or reordering detectable: dropping entry N
+    breaks the prev_hash link expected by entry N+1.
+    """
+    if not decision:
+        raise AnchorError("Decision text must not be empty.")
+    if not isinstance(seq, int) or seq < 1:
+        raise AnchorError("Chain sequence must be a positive integer.")
+    prev_hash = validate_expected_hash(prev_hash)
+    return json.dumps(
+        {"decision": decision, "prev_hash": prev_hash, "seq": seq},
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    )
+
+
+def chain_sha256(decision: str, seq: int, prev_hash: str) -> str:
+    return hashlib.sha256(chain_payload(decision, seq, prev_hash).encode("utf-8")).hexdigest()
+
+
 def normalize_onchain_value(value_b64: str | None) -> str | None:
     """Normalize a Horizon ManageData value to a lowercase hex digest.
 
@@ -383,14 +408,22 @@ def anchor_decision(
     data_name: str = DEFAULT_DATA_NAME,
     secret: str | None = None,
     dry_run: bool = False,
+    chain_seq: int | None = None,
+    prev_hash: str | None = None,
 ) -> dict:
     """Anchor a decision digest on Stellar, or describe it with dry_run."""
     data_name = validate_data_name(data_name)
-    digest = decision_digest(decision)
+    if chain_seq is not None:
+        prev_hash = prev_hash or GENESIS_PREV_HASH
+        digest = bytes.fromhex(chain_sha256(decision, chain_seq, prev_hash))
+    else:
+        digest = decision_digest(decision)
     result: dict = {
         "network": network,
         "data_name": data_name,
         "decision_sha256": digest.hex(),
+        "chain_seq": chain_seq,
+        "prev_hash": prev_hash if chain_seq is not None else None,
         "manage_data_value_base64": base64.b64encode(digest).decode("ascii"),
         "dry_run": dry_run,
         "submitted": False,
@@ -478,6 +511,8 @@ def cmd_anchor(args: argparse.Namespace) -> int:
         data_name=args.name,
         secret=os.environ.get("STELLAR_SECRET"),
         dry_run=args.dry_run,
+        chain_seq=args.chain_seq,
+        prev_hash=args.prev_hash,
     )
     if result["dry_run"]:
         lines = [
@@ -513,6 +548,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
             print("Verifying the built-in Aegis Anchor testnet proof...")
     if args.hash:
         expected = validate_expected_hash(args.hash)
+    elif decision and args.chain_seq is not None:
+        expected = chain_sha256(decision, args.chain_seq, args.prev_hash or GENESIS_PREV_HASH)
     elif decision:
         expected = decision_sha256(decision)
     else:
@@ -594,6 +631,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_anchor.add_argument("decision", nargs="?", help="Decision text to hash and anchor")
     p_anchor.add_argument("--file", metavar="PATH",
                           help="Read the decision text from a UTF-8 file")
+    p_anchor.add_argument("--chain-seq", type=int, metavar="N",
+                          help="Anchor as chained entry N (binds seq + prev_hash)")
+    p_anchor.add_argument("--prev-hash", metavar="SHA256HEX",
+                          help="Previous anchor digest for --chain-seq (default: genesis zeros)")
     p_anchor.add_argument("--dry-run", action="store_true",
                           help="Print the digest only; submit nothing, need no secret")
     common(p_anchor)
@@ -608,6 +649,10 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Read the decision text from a UTF-8 file")
     p_verify.add_argument("--hash", metavar="SHA256HEX",
                           help="Expected SHA-256 hex digest instead of a decision text")
+    p_verify.add_argument("--chain-seq", type=int, metavar="N",
+                          help="Verify as chained entry N (binds seq + prev_hash)")
+    p_verify.add_argument("--prev-hash", metavar="SHA256HEX",
+                          help="Previous anchor digest for --chain-seq (default: genesis zeros)")
     p_verify.add_argument("--tx", metavar="HASH", help="Transaction hash to check")
     p_verify.add_argument("--account", metavar="G...",
                           help="Account whose current ManageData entry to check")
