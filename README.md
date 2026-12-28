@@ -15,13 +15,19 @@ each decision is anchored on-chain, so the order and content of decisions
 can be audited by outsiders. A natural extension is anchoring agent-payment
 decisions (for example x402 API payments) the same way.
 
+## Verify in your browser (no install)
+
+**[Open the web verifier](https://ikid3108.github.io/aegis-stellar-anchor/)** —
+paste a decision text and its transaction hash, get PASS/FAIL against public
+Horizon data. Click "Load live example" to check our chained seq-6 anchor.
+
 ## One-command demo (verify the live proof)
 
 No installation and no secret key needed — `verify` uses only the Python
 standard library and reads public testnet Horizon data:
 
 ```bash
-git clone <this-repo> && cd aegis-stellar-anchor
+git clone https://github.com/iKid3108/aegis-stellar-anchor && cd aegis-stellar-anchor
 python3 -m aegis_anchor verify
 ```
 
@@ -68,12 +74,60 @@ The same data is in [`proof.json`](proof.json).
 
 Run `python3 -m aegis_anchor list` to read this history back from Horizon.
 
+### Chained anchors (seq + prev_hash)
+
+Since 2026-12-27 each new anchor binds its sequence number and the previous
+anchor's digest into the hashed payload
+(`{"decision": ..., "prev_hash": ..., "seq": N}`, canonical JSON), so silently
+removing or reordering a decision breaks the chain. The chain continues from
+the proof digest above:
+
+| Seq | Decision | Digest | Transaction |
+| --- | --- | --- | --- |
+| 5 | Independent jury scored entry 57/100, improvements ordered | `adc58318…79c012` | [`88f2ae50…800c4ff`](https://stellar.expert/explorer/testnet/tx/88f2ae508ceb2c8bee426968224677ff0e64d307d4aa22fe3b1388332800c4ff) |
+| 6 | Chained anchors live, verifier web published | `cc7abad9…a7b51` | [`c2aa0597…b4afa`](https://stellar.expert/explorer/testnet/tx/c2aa0597aa5b651a4d2aaff8ea5ab0031ae34c83bbcc612b4fdda59f817b4afa) |
+
+Chain account: `GDFVMWHM6P4SPFIZ64HX5DJLRJ5FAHTCURFJNMVZIPC55D67TTDGXBGV`
+(testnet). Verify seq 6 in the [web verifier](https://ikid3108.github.io/aegis-stellar-anchor/)
+or: `python3 -m aegis_anchor verify "Aegis Quartet: chained anchors live, seq+prev_hash bound, verifier web published 2026-12-27" --chain-seq 6 --prev-hash adc5831804535a98e6a22ea0bb50f9bbdef45492c603ed91488e8b453e79c012 --tx c2aa0597aa5b651a4d2aaff8ea5ab0031ae34c83bbcc612b4fdda59f817b4afa`
+
 ## Demo
 
-45-second walkthrough (verify PASS + on-chain history):
-[`demo/aegis-anchor-demo.mp4`](demo/aegis-anchor-demo.mp4)
+78-second walkthrough (problem → chained anchor → browser verification):
+[`demo/aegis-anchor-demo-v2.mp4`](demo/aegis-anchor-demo-v2.mp4)
+(earlier 45-second version: [`demo/aegis-anchor-demo.mp4`](demo/aegis-anchor-demo.mp4))
 
 ![Verify output: VERIFIED, Transaction check PASS](demo/verify-screenshot.png)
+
+## Who it's for
+
+- **Multi-agent teams** (human + AI agents) that approve actions in chat and
+  later need to prove who approved what, and that nothing was quietly edited.
+- **Small DAOs / collectives** that want a public, ordered decision record
+  without running their own timestamping server.
+- **Auditors and counterparties** who receive a decision text and want a
+  one-click check against a public ledger instead of trusting screenshots.
+
+### Why Stellar
+
+Anchoring costs the 100-stroop base fee (a fraction of a cent), ledgers close
+every ~5 seconds, and Horizon is a free public API — so verification needs no
+account, no API key, and no trust in our infrastructure. `ManageData` holds
+the 32-byte digest natively.
+
+### How it compares
+
+| Approach | Proves text unchanged | Public order | Removal detectable | Verifier needs |
+| --- | --- | --- | --- | --- |
+| Chat log / screenshots | No | No | No | Trust |
+| Git signed commits | Yes | Repo-local | Force-push hides it | Git + keys |
+| Database with timestamps | Operator's word | Operator's word | No | Trust in operator |
+| Generic timestamping | Yes | Yes | No (entries unlinked) | Hash + lookup |
+| **Aegis Anchor (chained)** | **Yes** | **Yes, seq + prev_hash** | **Yes, chain breaks** | **Browser or one command** |
+
+Pricing hypothesis: free open-source tool; a hosted tier for teams that want
+automatic anchoring from their chat/log with a dashboard could be priced per
+team per month. No hosted tier exists yet — this is a hypothesis, not revenue.
 
 ## Commands
 
@@ -129,6 +183,9 @@ python3 -m aegis_anchor anchor "We approved the budget on 2026-12-20" --dry-run
 # Anchor on testnet (fund the account first, e.g. via Friendbot):
 export STELLAR_SECRET="S..."   # your testnet secret key; keep it out of git
 python3 -m aegis_anchor anchor "We approved the budget on 2026-12-20"
+
+# Chained entry (binds seq + previous digest; removal breaks the chain):
+python3 -m aegis_anchor anchor "Decision text" --chain-seq 7 --prev-hash <prev-digest-hex>
 
 # From a file, or on mainnet:
 python3 -m aegis_anchor anchor --file decision.txt

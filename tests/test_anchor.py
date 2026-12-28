@@ -10,6 +10,8 @@ from aegis_anchor.cli import (
     PROOF,
     AnchorError,
     anchor_decision,
+    chain_payload,
+    chain_sha256,
     decision_digest,
     decision_sha256,
     list_decisions,
@@ -262,6 +264,35 @@ class CliTests(unittest.TestCase):
     def test_cli_anchor_missing_secret_exit_code(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertEqual(main(["anchor", DECISION]), 2)
+
+
+class ChainTests(unittest.TestCase):
+    def test_chain_binds_seq_and_prev(self):
+        a = chain_sha256("approve budget", 5, DIGEST_HEX)
+        self.assertNotEqual(a, chain_sha256("approve budget", 6, DIGEST_HEX))
+        self.assertNotEqual(a, chain_sha256("approve budget", 5, "0" * 64))
+        self.assertNotEqual(a, decision_sha256("approve budget"))
+
+    def test_chain_payload_canonical(self):
+        self.assertEqual(
+            chain_payload("x", 1, "0" * 64),
+            '{"decision":"x","prev_hash":"' + "0" * 64 + '","seq":1}',
+        )
+
+    def test_chain_rejects_bad_seq_and_prev(self):
+        with self.assertRaises(AnchorError):
+            chain_sha256("x", 0, DIGEST_HEX)
+        with self.assertRaises(AnchorError):
+            chain_sha256("x", 1, "not-hex")
+
+    def test_anchor_dry_run_chained(self):
+        result = anchor_decision(
+            mock.Mock(), decision="approve budget", dry_run=True,
+            chain_seq=5, prev_hash=DIGEST_HEX,
+        )
+        self.assertEqual(result["decision_sha256"], chain_sha256("approve budget", 5, DIGEST_HEX))
+        self.assertEqual(result["chain_seq"], 5)
+        self.assertEqual(result["prev_hash"], DIGEST_HEX)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis Anchor — Verify a decision</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0f1420; color: #e8ecf4; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  p.sub { color: #9fb0c9; margin-top: 0; }
+  label { display: block; margin: 16px 0 6px; font-weight: 600; }
+  textarea, input, select { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px;
+    border: 1px solid #33415e; background: #161e30; color: #e8ecf4; font: inherit; }
+  .row { display: flex; gap: 12px; } .row > div { flex: 1; }
+  button { margin-top: 20px; padding: 12px 22px; border: 0; border-radius: 8px; cursor: pointer;
+    background: #2f7cf6; color: #fff; font: inherit; font-weight: 700; }
+  button.ghost { background: #22304d; font-weight: 600; }
+  #result { margin-top: 24px; padding: 16px; border-radius: 10px; display: none; word-break: break-all; }
+  #result.pass { display: block; background: #10351f; border: 1px solid #2e9e5b; }
+  #result.fail { display: block; background: #3d1620; border: 1px solid #c9405e; }
+  #result .verdict { font-size: 1.4rem; font-weight: 800; }
+  code { font-size: .85em; }
+  a { color: #7db3ff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aegis Anchor — verify a decision</h1>
+  <p class="sub">Paste a decision text and the Stellar transaction that anchored it.
+  The hash is computed in your browser and compared with public Horizon data.
+  No account, no secret, nothing leaves this page except the Horizon lookup.</p>
+
+  <label for="decision">Decision text</label>
+  <textarea id="decision" rows="3" placeholder="Exact decision text that was anchored"></textarea>
+
+  <label for="tx">Transaction hash</label>
+  <input id="tx" placeholder="64 hex characters">
+
+  <div class="row">
+    <div>
+      <label for="network">Network</label>
+      <select id="network">
+        <option value="https://horizon-testnet.stellar.org">Testnet</option>
+        <option value="https://horizon.stellar.org">Mainnet</option>
+      </select>
+    </div>
+    <div>
+      <label for="seq">Chain seq (optional)</label>
+      <input id="seq" type="number" min="1" placeholder="e.g. 6">
+    </div>
+  </div>
+  <label for="prev">Previous anchor hash (only for chained entries)</label>
+  <input id="prev" placeholder="64 hex characters, or leave empty">
+
+  <button id="verify">Verify</button>
+  <button class="ghost" id="example">Load live example (chained seq 6)</button>
+
+  <div id="result"></div>
+
+  <p class="sub" style="margin-top:32px">Chained entries bind each decision to its sequence
+  number and the previous anchor's digest, so removing or reordering a decision breaks
+  the chain. Source: <a href="https://github.com/iKid3108/aegis-stellar-anchor">github.com/iKid3108/aegis-stellar-anchor</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function b64ToHex(b64) {
+  const raw = atob(b64);
+  return [...raw].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+}
+$("example").onclick = () => {
+  $("decision").value = "Aegis Quartet: chained anchors live, seq+prev_hash bound, verifier web published 2026-12-27";
+  $("tx").value = "c2aa0597aa5b651a4d2aaff8ea5ab0031ae34c83bbcc612b4fdda59f817b4afa";
+  $("seq").value = "6";
+  $("prev").value = "adc5831804535a98e6a22ea0bb50f9bbdef45492c603ed91488e8b453e79c012";
+  $("network").selectedIndex = 0;
+};
+$("verify").onclick = async () => {
+  const box = $("result");
+  const decision = $("decision").value, tx = $("tx").value.trim().toLowerCase();
+  const seq = $("seq").value, prev = $("prev").value.trim().toLowerCase();
+  const horizon = $("network").value;
+  const show = (ok, html) => { box.className = ok ? "pass" : "fail";
+    box.innerHTML = `<div class="verdict">${ok ? "PASS — VERIFIED" : "FAIL"}</div>${html}`; };
+  if (!decision || !/^[0-9a-f]{64}$/.test(tx)) { show(false, "Enter a decision text and a 64-hex transaction hash."); return; }
+  let payload = decision;
+  if (seq) {
+    if (!/^[0-9a-f]{64}$/.test(prev)) { show(false, "Chained entries need the previous anchor hash (64 hex)."); return; }
+    payload = JSON.stringify({decision, prev_hash: prev, seq: parseInt(seq, 10)});
+  }
+  const expected = await sha256hex(payload);
+  try {
+    const opsRes = await fetch(`${horizon}/transactions/${tx}/operations?limit=200`);
+    if (!opsRes.ok) { show(false, `Horizon returned HTTP ${opsRes.status} for that transaction.`); return; }
+    const ops = (await opsRes.json())._embedded.records
+      .filter(o => o.type === "manage_data" && o.name === "aegis_decision" && o.value);
+    const onchain = ops.map(o => b64ToHex(o.value));
+    const ok = onchain.includes(expected);
+    show(ok, `<p>Expected SHA-256: <code>${expected}</code></p>
+      <p>On-chain: <code>${onchain.join(", ") || "(no aegis_decision anchor in this tx)"}</code></p>
+      <p>${ok ? "This exact decision was anchored in that transaction." :
+                "The decision text does not match the anchored digest."}</p>`);
+  } catch (e) { show(false, "Could not reach Horizon: " + e.message); }
+};
+</script>
+</body>
+</html>
