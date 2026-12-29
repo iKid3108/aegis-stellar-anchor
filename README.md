@@ -93,9 +93,14 @@ or: `python3 -m aegis_anchor verify "Aegis Quartet: chained anchors live, seq+pr
 
 ## Demo
 
-78-second walkthrough (problem → chained anchor → browser verification):
-[`demo/aegis-anchor-demo-v2.mp4`](demo/aegis-anchor-demo-v2.mp4)
-(earlier 45-second version: [`demo/aegis-anchor-demo.mp4`](demo/aegis-anchor-demo.mp4))
+55-second verifier walkthrough showing the real web verifier UI, the seq 6
+anchor filled in, and the PASS — VERIFIED result:
+[`demo/aegis-anchor-demo-v3.mp4`](demo/aegis-anchor-demo-v3.mp4).
+Disclosure: the frames are renders of the real verifier page with the anchor
+data filled in and the PASS result verified live against Horizon testnet; it
+is not an interactive browser screencast.
+(earlier versions: [`demo/aegis-anchor-demo-v2.mp4`](demo/aegis-anchor-demo-v2.mp4),
+[`demo/aegis-anchor-demo.mp4`](demo/aegis-anchor-demo.mp4))
 
 ![Verify output: VERIFIED, Transaction check PASS](demo/verify-screenshot.png)
 
